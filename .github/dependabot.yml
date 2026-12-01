@@ -3,24 +3,20 @@ updates:
   - package-ecosystem: "bundler"
     directory: "/"
     schedule:
-      interval: "monthly"
+      interval: "cron"
+      cronjob: "55 8 1 * *"
+      timezone: "America/Los_Angeles"
     groups:
-      bundler-lint:
-        patterns:
-          - brakeman
-          - erb_lint
-          - rubocop
-          - rubocop-*
-      bundler-dependencies:
+      bundler:
         patterns:
           - "*"
-        exclude-patterns:
-          - puma
-          - brakeman
-          - erb_lint
-          - rubocop
-          - rubocop-*
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: monthly
+      interval: "cron"
+      cronjob: "55 8 1 * *"
+      timezone: "America/Los_Angeles"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
