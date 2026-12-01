@@ -5,22 +5,14 @@ updates:
     schedule:
       interval: "monthly"
     groups:
-      bundler-lint:
-        patterns:
-          - brakeman
-          - erb_lint
-          - rubocop
-          - rubocop-*
-      bundler-dependencies:
+      bundler:
         patterns:
           - "*"
-        exclude-patterns:
-          - puma
-          - brakeman
-          - erb_lint
-          - rubocop
-          - rubocop-*
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: monthly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
