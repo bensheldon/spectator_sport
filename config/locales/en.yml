@@ -1,0 +1,9 @@
+en:
+  spectator_sport:
+    shared:
+      navbar:
+        theme:
+          auto: Auto
+          dark: Dark
+          light: Light
+          theme: Theme
