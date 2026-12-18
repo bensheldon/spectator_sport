@@ -584,6 +584,12 @@ const sessionId = getSessionId();
 const recordingId = getRecordingId();
 
 const recorder = new Recorder(sessionId, recordingId);
+
+// Started before rrweb, so its observer sees a page swap first and stops rrweb
+// before rrweb records the new page.
+const stopWatcher = new StopWatcher(recorder);
+stopWatcher.start();
+
 if (!isStopped()) {
   recorder.start();
 }
@@ -593,9 +599,6 @@ tagWatcher.start();
 
 const labelWatcher = new LabelWatcher(recorder);
 labelWatcher.start();
-
-const stopWatcher = new StopWatcher(recorder);
-stopWatcher.start();
 
 const historyWatcher = new HistoryWatcher(recorder);
 historyWatcher.start();
