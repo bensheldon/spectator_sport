@@ -8,6 +8,8 @@ Rails.application.routes.draw do
     collection do
       get :error
       get :stopped
+      get :opt_in_marked
+      get :opt_in_unmarked
     end
   end
 end

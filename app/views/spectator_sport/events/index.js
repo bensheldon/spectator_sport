@@ -145,6 +145,10 @@ const NON_RETRYABLE_STATUSES = [400, 413, 422];
 const RECORDING_TAG_SELECTOR = 'meta[name="spectator-sport-recording-tag"]';
 const RECORDING_LABEL_SELECTOR = 'meta[name="spectator-sport-recording-label"]';
 const STOP_SELECTOR = 'meta[name="spectator-sport-stop"]';
+const RECORD_SELECTOR = 'meta[name="spectator-sport-record"]';
+const RECORDING_CONTROL_SELECTOR = `${STOP_SELECTOR}, ${RECORD_SELECTOR}`;
+// In opt-in mode only pages that render spectator_sport_record_page are recorded.
+const OPT_IN = document.currentScript.dataset.optIn === "true";
 
 const CustomEvents = {
   LABEL: "spectator_sport:label",
@@ -489,8 +493,8 @@ class StopWatcher {
       for (const mutation of mutations) {
         for (const node of [...mutation.addedNodes, ...mutation.removedNodes]) {
           if (node.nodeType !== Node.ELEMENT_NODE) continue;
-          if (node.matches(STOP_SELECTOR) ||
-              node.querySelector(STOP_SELECTOR)) {
+          if (node.matches(RECORDING_CONTROL_SELECTOR) ||
+              node.querySelector(RECORDING_CONTROL_SELECTOR)) {
             changed = true;
           }
         }
@@ -503,7 +507,7 @@ class StopWatcher {
   }
 
   update() {
-    if (document.querySelector(STOP_SELECTOR)) {
+    if (isStopped()) {
       this.recorder.stop();
     } else {
       this.recorder.start();
@@ -535,7 +539,8 @@ class HistoryWatcher {
 }
 
 function isStopped() {
-  return !!document.querySelector(STOP_SELECTOR);
+  if (document.querySelector(STOP_SELECTOR)) return true;
+  return OPT_IN && !document.querySelector(RECORD_SELECTOR);
 }
 
 class PageLifecycleManager {
@@ -584,6 +589,12 @@ const sessionId = getSessionId();
 const recordingId = getRecordingId();
 
 const recorder = new Recorder(sessionId, recordingId);
+
+// Started before rrweb, so its observer sees a page swap first and stops rrweb
+// before rrweb records the new page.
+const stopWatcher = new StopWatcher(recorder);
+stopWatcher.start();
+
 if (!isStopped()) {
   recorder.start();
 }
@@ -593,9 +604,6 @@ tagWatcher.start();
 
 const labelWatcher = new LabelWatcher(recorder);
 labelWatcher.start();
-
-const stopWatcher = new StopWatcher(recorder);
-stopWatcher.start();
 
 const historyWatcher = new HistoryWatcher(recorder);
 historyWatcher.start();

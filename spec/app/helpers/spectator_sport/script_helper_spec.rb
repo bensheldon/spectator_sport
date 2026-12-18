@@ -35,11 +35,23 @@ describe SpectatorSport::ScriptHelper, type: :helper do
       expect(helper.spectator_sport_script_tags(mounted_as: :foo_bar_spectator_sport)).to include('src="/foo/bar/spectator_sport/events.js"')
     end
 
+    it "marks the script tag for opt-in recording" do
+      draw_routes { mount SpectatorSport::Engine, at: "/spectator_sport" }
+
+      expect(helper.spectator_sport_script_tags(opt_in: true)).to include('data-opt-in="true"')
+    end
+
     it "raises a helpful error when the engine is not mounted as the given name" do
       draw_routes { mount SpectatorSport::Engine, at: "/spectator_sport" }
 
       expect { helper.spectator_sport_script_tags(mounted_as: :recorder) }
         .to raise_error(ActionController::UrlGenerationError, /SpectatorSport::Engine is not mounted as `recorder`/)
+    end
+  end
+
+  describe "#spectator_sport_record_page" do
+    it "renders the meta tag that opts a page in" do
+      expect(helper.spectator_sport_record_page).to eq('<meta name="spectator-sport-record">')
     end
   end
 end
