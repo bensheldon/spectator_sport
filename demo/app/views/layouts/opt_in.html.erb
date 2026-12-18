@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>SpectatorSport Demo: opt-in recording</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "application" %>
+
+    <%= spectator_sport_script_tags(opt_in: true) %>
+  </head>
+
+  <body>
+    <%= yield %>
+  </body>
+</html>
