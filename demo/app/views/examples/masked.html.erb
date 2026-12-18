@@ -1,0 +1,8 @@
+<p>This page is recorded with all text and inputs masked.</p>
+
+<%= form_with model: @resource, url: { action: :create }, action: :post do |f| %>
+  <%= f.label :name %>
+  <%= f.text_field :name %>
+<% end %>
+
+<%= link_to "Back to the unmasked example", examples_path %>
