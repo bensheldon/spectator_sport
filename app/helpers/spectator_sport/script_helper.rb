@@ -2,7 +2,11 @@ module SpectatorSport
   module ScriptHelper
     # Pass +mounted_as+ when the engine is mounted with a different +as:+ option
     # or within a namespace, e.g. <tt>mounted_as: :admin_spectator_sport</tt>
-    def spectator_sport_script_tags(mounted_as: :spectator_sport)
+    #
+    # Pass +record_options+ to configure rrweb's privacy options, e.g.
+    # <tt>record_options: { mask_all_inputs: true, mask_text_selector: "*" }</tt>.
+    # Keys may be snake_case or rrweb's own camelCase.
+    def spectator_sport_script_tags(mounted_as: :spectator_sport, record_options: nil)
       routes = public_send(mounted_as) if respond_to?(mounted_as)
       unless routes.respond_to?(:events_path)
         raise ActionController::UrlGenerationError, "SpectatorSport::Engine is not mounted as `#{mounted_as}`. " \
@@ -10,7 +14,8 @@ module SpectatorSport
                                                     "or pass the name it is mounted as, e.g. `spectator_sport_script_tags(mounted_as: :admin_spectator_sport)`."
       end
 
-      tag.script defer: true, src: routes.events_path(format: :js)
+      data = { record_options: record_options.transform_keys { |key| key.to_s.camelize(:lower) }.to_json } if record_options
+      tag.script defer: true, src: routes.events_path(format: :js), data: data
     end
 
     def spectator_sport_tag_recording(tag_value)

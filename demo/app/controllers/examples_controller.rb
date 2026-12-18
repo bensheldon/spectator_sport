@@ -13,6 +13,11 @@ class ExamplesController < ApplicationController
     @resource = FakeModel.new(resource_params)
   end
 
+  def masked
+    @resource = FakeModel.new
+    render layout: "masked"
+  end
+
   class FakeModel
     include ActiveModel::Model
     attr_accessor :name, :message
