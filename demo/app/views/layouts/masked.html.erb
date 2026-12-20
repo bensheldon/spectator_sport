@@ -7,7 +7,7 @@
     <%= csp_meta_tag %>
     <%= stylesheet_link_tag "application" %>
 
-    <%= spectator_sport_script_tags(record_options: { mask_all_inputs: true, mask_text_selector: "*" }) %>
+    <%= spectator_sport_script_tags(record_options: { mask_all_inputs: true, mask_text_selector: "*" }, keep_attributes: %w[class]) %>
   </head>
 
   <body>

@@ -1,4 +1,4 @@
-<p>This page is recorded with all text and inputs masked.</p>
+<p class="intro" title="Title secret">This page is recorded with all text, inputs and attributes masked.</p>
 
 <%= form_with model: @resource, url: { action: :create }, action: :post do |f| %>
   <%= f.label :name %>
@@ -6,3 +6,12 @@
 <% end %>
 
 <%= link_to "Back to the unmasked example", examples_path %>
+
+<script>
+  setTimeout(() => {
+    const added = document.createElement("span");
+    added.setAttribute("data-person", "Added secret");
+    document.body.append(added);
+    document.querySelector(".intro").setAttribute("aria-label", "Changed secret");
+  }, 100);
+</script>

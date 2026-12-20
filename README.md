@@ -111,6 +111,17 @@ Pass `record_options` to `spectator_sport_script_tags` to set rrweb's privacy op
 
 This example records the layout and the clicks, with every text node and input value replaced by `*`. Other useful options are `block_selector`, which replaces matching elements with an empty placeholder of the same size, and `mask_input_options`, which masks only some input types. See [rrweb's options](https://github.com/rrweb-io/rrweb/blob/master/guide.md#record-options) for the full list. Only options that can be written as JSON can be passed. Page URLs are recorded as they are.
 
+rrweb records attributes as they are, so a name in a `title`, `alt`, `aria-label` or `data-*` attribute reaches the recording even with every text node masked. Pass `keep_attributes` to list the attributes to record as they are; every other attribute is recorded with its value replaced by `*`:
+
+```erb
+<%= spectator_sport_script_tags(
+  record_options: { mask_all_inputs: true, mask_text_selector: "*" },
+  keep_attributes: %w[class style id type role]
+) %>
+```
+
+Keep the attributes your CSS selects on, such as `class` and any `data-theme` or `aria-*` state attribute, or the replay will not look like the page.
+
 ## Dashboard authorization
 
 It is advisable to manually install and set up authorization for the **Player Dashboard** and refrain from making it public. 
