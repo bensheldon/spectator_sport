@@ -134,6 +134,7 @@ function log(...args) {
 }
 
 const POST_URL = new URL("./events", document.currentScript.src).href;
+const RECORD_OPTIONS = JSON.parse(document.currentScript.dataset.recordOptions || "{}");
 const POST_INTERVAL_SECONDS = 15;
 const KEEPALIVE_BYTE_LIMIT = 60000; // Fetch payloads >64kb cannot use keepalive: true
 const BATCH_BYTE_LIMIT = 50000; // Leaves room for the payload envelope under KEEPALIVE_BYTE_LIMIT
@@ -210,6 +211,7 @@ class Recorder {
   start() {
     if (!this.stopRrwebCallback) {
       this.stopRrwebCallback = rrwebRecord({
+        ...RECORD_OPTIONS,
         emit: this.events.add.bind(this.events),
       });
     }
