@@ -134,6 +134,12 @@ function log(...args) {
 }
 
 const POST_URL = new URL("./events", document.currentScript.src).href;
+const RECORD_OPTIONS = JSON.parse(document.currentScript.dataset.recordOptions || "{}");
+// rrweb masks text and input values, not attributes. When the page lists the attributes
+// to keep, every other attribute is recorded with its value masked.
+const KEEP_ATTRIBUTES = document.currentScript.dataset.keepAttributes
+  ? new Set(JSON.parse(document.currentScript.dataset.keepAttributes))
+  : null;
 const POST_INTERVAL_SECONDS = 15;
 const KEEPALIVE_BYTE_LIMIT = 60000; // Fetch payloads >64kb cannot use keepalive: true
 const BATCH_BYTE_LIMIT = 50000; // Leaves room for the payload envelope under KEEPALIVE_BYTE_LIMIT
@@ -197,6 +203,40 @@ class SequenceCounter {
   }
 }
 
+const EventType = { FULL_SNAPSHOT: 2, INCREMENTAL_SNAPSHOT: 3 };
+const IncrementalSource = { MUTATION: 0 };
+
+function maskAttributeValue(name, value) {
+  // rrweb's own attributes carry inlined stylesheets and placeholder sizes.
+  if (KEEP_ATTRIBUTES.has(name) || name === "_cssText" || name.startsWith("rr_")) return value;
+  if (value === null) return null;
+  return typeof value === "string" ? value.replace(/\S/g, "*") : "";
+}
+
+function maskAttributes(attributes) {
+  for (const name of Object.keys(attributes)) {
+    attributes[name] = maskAttributeValue(name, attributes[name]);
+  }
+}
+
+function maskNodeAttributes(node) {
+  if (node.attributes) maskAttributes(node.attributes);
+  node.childNodes?.forEach(maskNodeAttributes);
+}
+
+function withMaskedAttributes(event) {
+  if (event.type === EventType.FULL_SNAPSHOT) {
+    // rrweb keeps the serialized nodes it emits, so mask a copy.
+    event = structuredClone(event);
+    maskNodeAttributes(event.data.node);
+  } else if (event.type === EventType.INCREMENTAL_SNAPSHOT && event.data.source === IncrementalSource.MUTATION) {
+    event = structuredClone(event);
+    event.data.adds.forEach((add) => maskNodeAttributes(add.node));
+    event.data.attributes.forEach((change) => maskAttributes(change.attributes));
+  }
+  return event;
+}
+
 class Recorder {
   constructor(sessionId, recordingId) {
     this.sessionId = sessionId;
@@ -210,6 +250,7 @@ class Recorder {
   start() {
     if (!this.stopRrwebCallback) {
       this.stopRrwebCallback = rrwebRecord({
+        ...RECORD_OPTIONS,
         emit: this.events.add.bind(this.events),
       });
     }
@@ -274,6 +315,7 @@ class Events {
   }
 
   add(event) {
+    if (KEEP_ATTRIBUTES) event = withMaskedAttributes(event);
     event.spectatorSportSeq = this.sequence.next();
     this.events.push(event);
     this.payloadBytes += lengthInUtf8Bytes(JSON.stringify(event));

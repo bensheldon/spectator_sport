@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>SpectatorSport Demo: masked recording</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "application" %>
+
+    <%= spectator_sport_script_tags(record_options: { mask_all_inputs: true, mask_text_selector: "*" }, keep_attributes: %w[class]) %>
+  </head>
+
+  <body>
+    <%= yield %>
+  </body>
+</html>
