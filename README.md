@@ -101,6 +101,20 @@ This renders a hidden `<meta>` element that the recording client detects on page
 
 This is useful when navigating via Turbo to pages that shouldn't be recorded — without this tag the recorder would continue running across navigations.
 
+## Recording only some pages
+
+To record only pages you choose, load the script in opt-in mode and call `spectator_sport_record_page` in the templates to record:
+
+```erb
+<%# app/views/layouts/application.html.erb %>
+<%= spectator_sport_script_tags(opt_in: true) %>
+
+<%# app/views/onboarding/show.html.erb %>
+<%= spectator_sport_record_page %>
+```
+
+In opt-in mode, a page without the tag is treated as if it rendered `spectator_sport_stop_recording`. Recording also stops when a Turbo visit leads to such a page. A page you forget is not recorded, which suits pages that may show personal or sensitive data. `spectator_sport_stop_recording` still wins when a page renders both.
+
 ## Dashboard authorization
 
 It is advisable to manually install and set up authorization for the **Player Dashboard** and refrain from making it public. 

@@ -13,6 +13,14 @@ class ExamplesController < ApplicationController
     @resource = FakeModel.new(resource_params)
   end
 
+  def opt_in_marked
+    render layout: "opt_in"
+  end
+
+  def opt_in_unmarked
+    render layout: "opt_in"
+  end
+
   class FakeModel
     include ActiveModel::Model
     attr_accessor :name, :message
